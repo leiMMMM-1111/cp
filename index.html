@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 小学生心灵成长测评 - 发现你的超能力</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js">
+    </script>
+    <style>
+        :root {
+            --bg: #fff8f0;
+            --card-bg: #ffffff;
+            --primary: #FF7B54;
+            --primary-light: #FFF0EB;
+            --emotion: #FF6B6B;
+            --emotion-light: #FFE8E8;
+            --social: #4ECDC4;
+            --social-light: #E0F9F7;
+            --learning: #FFB347;
+            --learning-light: #FFF4E0;
+            --self: #A78BFA;
+            --self-light: #F0EBFF;
+            --family: #F472B6;
+            --family-light: #FDE8F3;
+            --text: #4A3728;
+            --text-light: #7B6B5D;
+            --border: #F0E4D8;
+            --shadow: 0 8px 32px rgba(120, 80, 40, 0.08);
+            --shadow-hover: 0 16px 40px rgba(120, 80, 40, 0.14);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Hiragino Sans GB', sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 15% 20%, rgba(255, 123, 84, 0.06) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 75%, rgba(78, 205, 196, 0.06) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 50%, rgba(167, 139, 250, 0.04) 0%, transparent 60%);
+            min-height: 100vh;
+            color: var(--text);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* ============ 主容器 ============ */
+        .app-container {
+            width: 100%;
+            max-width: 720px;
+            background: var(--card-bg);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            transition: all var(--transition);
+        }
+
+        /* ============ 顶部装饰条 ============ */
+        .top-decoration {
+            height: 6px;
+            background: linear-gradient(90deg,
+                    var(--emotion) 0%, var(--social) 25%, var(--learning) 50%,
+                    var(--self) 75%, var(--family) 100%);
+            border-radius: 28px 28px 0 0;
+        }
+
+        /* ============ 内容区 ============ */
+        .content-area {
+            padding: 28px 30px 32px;
+            position: relative;
+            min-height: 420px;
+        }
+
+        @media (max-width: 500px) {
+            .content-area {
+                padding: 20px 16px 24px;
+            }
+            .app-container {
+                border-radius: 20px;
+            }
+            .top-decoration {
+                border-radius: 20px 20px 0 0;
+                height: 5px;
+            }
+        }
+
+        /* ============ 页面容器 ============ */
+        .page {
+            display: none;
+            animation: fadeSlideIn 0.45s ease-out;
+        }
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes popIn {
+            0% {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        @keyframes bounce {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-12px);
+            }
+            50% {
+                transform: translateY(-4px);
+            }
+            70% {
+                transform: translateY(-16px);
+            }
+        }
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+        @keyframes sparkle {
+            0%,
+            100% {
+                opacity: 0.4;
+                transform: scale(0.8);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.3);
+            }
+        }
+
+        /* ============ 欢迎页 ============ */
+        .welcome-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .welcome-icon {
+            font-size: 72px;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+            cursor: default;
+        }
+        @media (max-width: 500px) {
+            .welcome-icon {
+                font-size: 52px;
+            }
+        }
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 10px 0 6px;
+            letter-spacing: 0.5px;
+        }
+        .welcome-subtitle {
+            font-size: 15px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+        .welcome-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .feature-tag {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all var(--transition);
+        }
+        .feature-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 123, 84, 0.2);
+        }
+        .feature-tag:nth-child(2) {
+            background: var(--social-light);
+            color: #2d9d94;
+        }
+        .feature-tag:nth-child(3) {
+            background: var(--learning-light);
+            color: #c7851e;
+        }
+        .feature-tag:nth-child(4) {
+            background: var(--self-light);
+            color: #7c5ce7;
+        }
+        .feature-tag:nth-child(5) {
+            background: var(--family-light);
+            color: #d4538c;
+        }
+        .info-card {
+            background: #FFFBF7;
+            border: 1.5px dashed var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px 18px;
+            margin: 16px 0;
+            font-size: 13px;
+            color: var(--text-light);
+            text-align: center;
+            line-height: 1.7;
+        }
+        .info-card span {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* ============ 按钮 ============ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition);
+            font-family: inherit;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(255, 123, 84, 0.3);
+        }
+        .btn-primary:hover {
+            background: #e96b44;
+            box-shadow: 0 10px 28px rgba(255, 123, 84, 0.4);
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #fff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        .btn-secondary:hover {
+            background: var(--primary-light);
+        }
+        .btn-outline {
+            background: #fff;
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+        .btn-outline:hover {
+            border-color: #ccc;
+            background: #fafafa;
+        }
+        .btn-sm {
+            padding: 8px 18px;
+            font-size: 13px;
+            border-radius: 22px;
+        }
+        .btn-icon {
+            font-size: 18px;
+        }
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+        .btn-export {
+            background: #fff;
+            color: #2d9d94;
+            border: 2px solid #4ECDC4;
+        }
+        .btn-export:hover {
+            background: var(--social-light);
+            box-shadow: 0 6px 16px rgba(78, 205, 196, 0.25);
+        }
+        .btn-print {
+            background: #fff;
+            color: #7c5ce7;
+            border: 2px solid #A78BFA;
+        }
+        .btn-print:hover {
+            background: var(--self-light);
+            box-shadow: 0 6px 16px rgba(167, 139, 250, 0.25);
+        }
+
+        /* ============ 进度条 ============ */
+        .progress-section {
+            margin-bottom: 22px;
+        }
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        .progress-bar-outer {
+            height: 10px;
+            background: #f0e8df;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #ff9a76);
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e0d5c8;
+            transition: all var(--transition);
+        }
+        .step-dot.done {
+            background: var(--primary);
+            box-shadow: 0 0 8px rgba(255, 123, 84, 0.5);
+        }
+        .step-dot.current {
+            background: var(--primary);
+            box-shadow: 0 0 0 6px rgba(255, 123, 84, 0.18);
+            animation: sparkle 1.6s ease-in-out infinite;
+        }
+
+        /* ============ 题目卡片 ============ */
+        .question-card {
+            background: #FFFBFA;
+            border: 2px solid #f8ede4;
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            margin-bottom: 14px;
+            transition: all var(--transition);
+            cursor: default;
+        }
+        .question-card:hover {
+            border-color: #f0d5c0;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+        .question-card.answered {
+            border-color: #c8e6c9;
+            background: #fbfffb;
+        }
+        .question-number {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        .question-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .options-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .option-btn {
+            flex: 1;
+            min-width: 70px;
+            padding: 10px 12px;
+            border-radius: 22px;
+            border: 2px solid #e8ddd2;
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            transition: all var(--transition);
+            text-align: center;
+            font-family: inherit;
+            position: relative;
+        }
+        .option-btn:hover {
+            border-color: #d0b8a0;
+            background: #fffaf6;
+            transform: translateY(-1px);
+        }
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(255, 123, 84, 0.2);
+            transform: translateY(-2px);
+        }
+        .option-emoji {
+            display: block;
+            font-size: 22px;
+            margin-bottom: 3px;
+        }
+        @media (max-width: 500px) {
+            .option-btn {
+                font-size: 11px;
+                padding: 8px 8px;
+                border-radius: 18px;
+            }
+            .option-emoji {
+                font-size: 18px;
+            }
+            .question-text {
+                font-size: 14px;
+            }
+            .question-card {
+                padding: 14px 14px;
+            }
+        }
+
+        /* ============ 导航按钮 ============ */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        .nav-buttons .btn {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        /* ============ 结果页 ============ */
+        .result-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .result-icon {
+            font-size: 60px;
+            animation: popIn 0.6s ease-out;
+        }
+        .result-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 6px 0 2px;
+        }
+        .result-date {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .result-overall {
+            text-align: center;
+            background: linear-gradient(135deg, #FFF7F3, #FFFBF8);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            margin: 16px 0;
+            border: 1.5px solid #f8ede4;
+        }
+        .overall-score {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), #ff9a76);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .overall-label {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        /* 图表容器 */
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 20px;
+            aspect-ratio: 1 / 1;
+        }
+        .chart-wrapper canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* 维度详情卡片 */
+        .dimension-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 16px 0;
+        }
+        @media (max-width: 500px) {
+            .dimension-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+        .dim-card {
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            border: 1.5px solid transparent;
+            transition: all var(--transition);
+        }
+        .dim-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        }
+        .dim-card.emotion {
+            background: var(--emotion-light);
+            border-color: #ffcccc;
+        }
+        .dim-card.social {
+            background: var(--social-light);
+            border-color: #b8ece8;
+        }
+        .dim-card.learning {
+            background: var(--learning-light);
+            border-color: #ffe0a0;
+        }
+        .dim-card.self {
+            background: var(--self-light);
+            border-color: #d8ccff;
+        }
+        .dim-card.family {
+            background: var(--family-light);
+            border-color: #fccde0;
+        }
+        .dim-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        .dim-card-name {
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .dim-card-score {
+            font-weight: 800;
+            font-size: 18px;
+        }
+        .dim-card-bar-outer {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 6px 0;
+        }
+        .dim-card-bar-inner {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dim-card-bar-inner.emotion {
+            background: var(--emotion);
+        }
+        .dim-card-bar-inner.social {
+            background: var(--social);
+        }
+        .dim-card-bar-inner.learning {
+            background: var(--learning);
+        }
+        .dim-card-bar-inner.self {
+            background: var(--self);
+        }
+        .dim-card-bar-inner.family {
+            background: var(--family);
+        }
+        .dim-card-desc {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+        .level-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .level-excellent {
+            background: #d4f5d4;
+            color: #2d7d2d;
+        }
+        .level-good {
+            background: #d4ecf5;
+            color: #2d6d8d;
+        }
+        .level-fair {
+            background: #fff3d4;
+            color: #8d6d2d;
+        }
+        .level-need-help {
+            background: #fdd4d4;
+            color: #8d2d2d;
+        }
+
+        /* 建议卡片 */
+        .advice-card {
+            background: #FFFDF9;
+            border: 1.5px solid #f8ede4;
+            border-radius: var(--radius-sm);
+            padding: 16px 18px;
+            margin: 14px 0;
+        }
+        .advice-card h4 {
+            font-size: 15px;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .advice-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .advice-card li {
+            padding: 5px 0 5px 20px;
+            position: relative;
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+        .advice-card li::before {
+            content: '💡';
+            position: absolute;
+            left: 0;
+            top: 5px;
+            font-size: 12px;
+        }
+
+        /* 导出按钮区 */
+        .export-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+            justify-content: center;
+        }
+        .export-section .btn {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        /* 数据表格 */
+        .data-table-wrap {
+            overflow-x: auto;
+            margin: 14px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .data-table th,
+        .data-table td {
+            padding: 8px 10px;
+            text-align: center;
+            border: 1px solid #f0e4d8;
+        }
+        .data-table th {
+            background: #fff7f3;
+            font-weight: 700;
+            font-size: 11px;
+            color: var(--text);
+            white-space: nowrap;
+        }
+        .data-table td {
+            background: #fff;
+            font-size: 12px;
+        }
+        .data-table .highlight-row {
+            background: #fffdf9;
+            font-weight: 600;
+        }
+
+        /* 历史记录 */
+        .history-section {
+            margin-top: 18px;
+            border-top: 1.5px solid var(--border);
+            padding-top: 14px;
+        }
+        .history-section h4 {
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: #fafaf7;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all var(--transition);
+            border: 1px solid transparent;
+        }
+        .history-item:hover {
+            border-color: #e0d5c8;
+            background: #fffdf9;
+        }
+        .history-score {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .clear-history {
+            font-size: 11px;
+            color: #c0b0a0;
+            cursor: pointer;
+            text-align: right;
+            margin-top: 4px;
+            transition: color var(--transition);
+        }
+        .clear-history:hover {
+            color: #e06060;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            background: #333;
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 999;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.success {
+            background: #4caf50;
+        }
+        .toast.info {
+            background: #2196F3;
+        }
+
+        /* 打印样式 */
+        @media print {
+            body {
+                background: #fff !important;
+                padding: 0 !important;
+            }
+            .app-container {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                max-width: 100% !important;
+            }
+            .top-decoration {
+                background: #ccc !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .btn,
+            .export-section,
+            .nav-buttons,
+            .progress-section,
+            .step-indicator,
+            .history-section,
+            .clear-history,
+            #page-welcome,
+            #page-quiz {
+                display: none !important;
+            }
+            #page-result {
+                display: block !important;
+            }
+            .dim-card {
+                break-inside: avoid;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .chart-wrapper {
+                max-width: 280px;
+                margin: 0 auto 16px;
+            }
+            .content-area {
+                padding: 16px !important;
+            }
+            @page {
+                margin: 12mm;
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 500px) {
+            .welcome-title {
+                font-size: 22px;
+            }
+            .btn {
+                padding: 12px 18px;
+                font-size: 14px;
+            }
+            .result-title {
+                font-size: 20px;
+            }
+            .overall-score {
+                font-size: 38px;
+            }
+            .dim-card-name {
+                font-size: 12px;
+            }
+            .dim-card-score {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast提示 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 主应用容器 -->
+    <div class="app-container">
+        <!-- 顶部装饰条 -->
+        <div class="top-decoration"></div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+
+            <!-- ==================== 欢迎页 ==================== -->
+            <div class="page active" id="page-welcome">
+                <div class="welcome-header">
+                    <div class="welcome-icon" title="你好呀！">🧒✨</div>
+                    <h1 class="welcome-title">心灵成长小测评</h1>
+                    <p class="welcome-subtitle">发现你的内心超能力 🌈</p>
+                </div>
+
+                <div class="welcome-features">
+                    <span class="feature-tag">😊 情绪管理</span>
+                    <span class="feature-tag">🤝 社交能力</span>
+                    <span class="feature-tag">📚 学习动力</span>
+                    <span class="feature-tag">💪 自我认知</span>
+                    <span class="feature-tag">🏠 家庭关系</span>
+                </div>
+
+                <div class="info-card">
+                    📋 共 <span>20道</span> 有趣的小问题<br>
+                    ⏱️ 大约需要 <span>5-8分钟</span><br>
+                    🔒 你的回答只保存在本地，<span>不会上传</span>哦
+                </div>
+
+                <div style="text-align:center; margin-top:18px;">
+                    <button class="btn btn-primary btn-block" onclick="startQuiz()" style="max-width:280px;">
+                        🚀 开始探索之旅
+                    </button>
+                </div>
+
+                <!-- 历史记录入口 -->
+                <div class="history-section" id="welcome-history" style="display:none;">
+                    <h4>📜 最近测评记录</h4>
+                    <div id="welcome-history-list"></div>
+                    <div class="clear-history" onclick="clearHistory()">🗑 清除记录</div>
+                </div>
+            </div>
+
+            <!-- ==================== 问卷页 ==================== -->
+            <div class="page" id="page-quiz">
+                <!-- 进度条 -->
+                <div class="progress-section">
+                    <div class="progress-info">
+                        <span>📝 第 <strong id="current-step-num">1</strong> / 4 步</span>
+                        <span id="step-label">开始答题吧~</span>
+                    </div>
+                    <div class="progress-bar-outer">
+                        <div class="progress-bar-inner" id="progress-bar" style="width: 0%;"></div>
+                    </div>
+                    <div class="step-indicator" id="step-dots">
+                        <span class="step-dot current"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                    </div>
+                </div>
+
+                <!-- 题目区域 -->
+                <div id="questions-container"></div>
+
+                <!-- 导航 -->
+                <div class="nav-buttons">
+                    <button class="btn btn-outline btn-sm" id="btn-prev" onclick="prevStep()" style="visibility:hidden;">
+                        ⬅ 上一步
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="btn-next" onclick="nextStep()">
+                        下一步 ➡
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== 结果页 ==================== -->
+            <div class="page" id="page-result">
+                <div class="result-header">
+                    <div class="result-icon" id="result-icon">🌟</div>
+                    <h2 class="result-title">测评报告</h2>
+                    <p class="result-date" id="result-date"></p>
+                </div>
+
+                <!-- 总分 -->
+                <div class="result-overall">
+                    <div class="overall-score" id="overall-score">--</div>
+                    <div class="overall-label">心灵成长总分（满分80分）</div>
+                </div>
+
+                <!-- 雷达图 -->
+                <div class="chart-wrapper">
+                    <canvas id="radarChart"></canvas>
+                </div>
+
+                <!-- 维度卡片 -->
+                <div class="dimension-cards" id="dimension-cards"></div>
+
+                <!-- 建议 -->
+                <div class="advice-card" id="advice-card">
+                    <h4>🌈 给你的小建议</h4>
+                    <ul id="advice-list"></ul>
+                </div>
+
+                <!-- 详细数据表格 -->
+                <div class="data-table-wrap">
+                    <table class="data-table" id="detail-table">
+                        <thead>
+                            <tr>
+                                <th>题号</th>
+                                <th>维度</th>
+                                <th>题目</th>
+                                <th>得分</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detail-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- 导出按钮 -->
+                <div class="export-section">
+                    <button class="btn btn-print btn-sm" onclick="printReport()">
+                        🖨 打印报告
+                    </button>
+                    <button class="btn btn-export btn-sm" onclick="exportCSV()">
+                        📥 导出CSV数据
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="restartQuiz()">
+                        🔄 重新测评
+                    </button>
+                </div>
+
+                <!-- 历史记录 -->
+                <div class="history-section" id="result-history" style="display:none;">
+                    <h4>📜 历史测评记录</h4>
+                    <div id="result-history-list"></div>
+                    <div class="clear-history" onclick="clearHistory()">🗑 清除所有记录</div>
+                </div>
+            </div>
+
+        </div><!-- /content-area -->
+    </div><!-- /app-container -->
+
+    <script>
+        (function() {
+            // ==================== 题目数据 ====================
+            // 5个维度，每维度4题，交叉排列使每页题目多样化
+            const DIMENSIONS = [
+                { id: 'emotion', name: '情绪管理', emoji: '😊', color: '#FF6B6B', lightColor: '#FFE8E8',
+                    barClass: 'emotion' },
+                { id: 'social', name: '社交能力', emoji: '🤝', color: '#4ECDC4', lightColor: '#E0F9F7',
+                barClass: 'social' },
+                { id: 'learning', name: '学习动力', emoji: '📚', color: '#FFB347', lightColor: '#FFF4E0',
+                    barClass: 'learning' },
+                { id: 'self', name: '自我认知', emoji: '💪', color: '#A78BFA', lightColor: '#F0EBFF', barClass: 'self' },
+                { id: 'family', name: '家庭关系', emoji: '🏠', color: '#F472B6', lightColor: '#FDE8F3',
+                barClass: 'family' },
+            ];
+
+            const allQuestions = [
+                // 页1：5个维度各1题 (题1-5)
+                {
+                    id: 1,
+                    dimension: 'emotion',
+                    text: '当你遇到不开心的事情时，你通常会怎么做？',
+                    options: [
+                        { text: '憋在心里不说', score: 1, emoji: '😶' },
+                        { text: '乱发脾气', score: 1, emoji: '😤' },
+                        { text: '找人说一说', score: 3, emoji: '💬' },
+                        { text: '想办法让自己开心起来', score: 4, emoji: '🌈' },
+                    ],
+                },
+                {
+                    id: 2,
+                    dimension: 'social',
+                    text: '在学校里，你有可以一起玩的好朋友吗？',
+                    options: [
+                        { text: '没有朋友', score: 1, emoji: '😢' },
+                        { text: '有1个好朋友', score: 2, emoji: '🙂' },
+                        { text: '有2-3个好朋友', score: 3, emoji: '😊' },
+                        { text: '有很多好朋友', score: 4, emoji: '🥳' },
+                    ],
+                },
+                {
+                    id: 3,
+                    dimension: 'learning',
+                    text: '你觉得学习新知识有趣吗？',
+                    options: [
+                        { text: '一点也不有趣', score: 1, emoji: '😴' },
+                        { text: '偶尔觉得有趣', score: 2, emoji: '🤔' },
+                        { text: '大部分时候有趣', score: 3, emoji: '😊' },
+                        { text: '非常有趣！', score: 4, emoji: '🤩' },
+                    ],
+                },
+                {
+                    id: 4,
+                    dimension: 'self',
+                    text: '你觉得自己是一个很棒的人吗？',
+                    options: [
+                        { text: '我觉得自己很差劲', score: 1, emoji: '😞' },
+                        { text: '我一般般吧', score: 2, emoji: '😐' },
+                        { text: '我觉得自己还不错', score: 3, emoji: '😊' },
+                        { text: '我觉得自己超级棒！', score: 4, emoji: '🌟' },
+                    ],
+                },
+                {
+                    id: 5,
+                    dimension: 'family',
+                    text: '你愿意和爸爸妈妈聊聊学校里发生的事情吗？',
+                    options: [
+                        { text: '从来不愿意', score: 1, emoji: '🙅' },
+                        { text: '偶尔会说一点', score: 2, emoji: '🤏' },
+                        { text: '经常分享', score: 3, emoji: '💬' },
+                        { text: '每天都想分享', score: 4, emoji: '🥰' },
+                    ],
+                },
+                // 页2：5个维度各1题 (题6-10)
+                {
+                    id: 6,
+                    dimension: 'emotion',
+                    text: '你经常感到开心和快乐吗？',
+                    options: [
+                        { text: '几乎从不开心', score: 1, emoji: '😢' },
+                        { text: '偶尔开心', score: 2, emoji: '🙂' },
+                        { text: '经常开心', score: 3, emoji: '😄' },
+                        { text: '每天都很快乐', score: 4, emoji: '😆' },
+                    ],
+                },
+                {
+                    id: 7,
+                    dimension: 'social',
+                    text: '课间休息的时候，你通常会做什么？',
+                    options: [
+                        { text: '一个人待着', score: 1, emoji: '🧍' },
+                        { text: '看别人玩', score: 2, emoji: '👀' },
+                        { text: '偶尔加入一起玩', score: 3, emoji: '🏃' },
+                        { text: '主动找朋友一起玩', score: 4, emoji: '🤾' },
+                    ],
+                },
+                {
+                    id: 8,
+                    dimension: 'learning',
+                    text: '遇到不会做的题目时，你会怎么做？',
+                    options: [
+                        { text: '直接放弃', score: 1, emoji: '😩' },
+                        { text: '随便猜一个', score: 2, emoji: '🎲' },
+                        { text: '自己再想想', score: 3, emoji: '🤔' },
+                        { text: '主动问老师或家长', score: 4, emoji: '🙋' },
+                    ],
+                },
+                {
+                    id: 9,
+                    dimension: 'self',
+                    text: '当别人夸奖你的时候，你会怎么想？',
+                    options: [
+                        { text: '他们肯定在骗我', score: 1, emoji: '😒' },
+                        { text: '有点不好意思', score: 2, emoji: '😳' },
+                        { text: '心里挺开心的', score: 3, emoji: '😊' },
+                        { text: '我确实做得不错！', score: 4, emoji: '💪' },
+                    ],
+                },
+                {
+                    id: 10,
+                    dimension: 'family',
+                    text: '在家里，你感到温暖和安全吗？',
+                    options: [
+                        { text: '从不觉得', score: 1, emoji: '😔' },
+                        { text: '偶尔觉得', score: 2, emoji: '🏠' },
+                        { text: '大部分时候觉得', score: 3, emoji: '💛' },
+                        { text: '一直都觉得', score: 4, emoji: '🥰' },
+                    ],
+                },
+                // 页3：5个维度各1题 (题11-15)
+                {
+                    id: 11,
+                    dimension: 'emotion',
+                    text: '当你生气的时候，你能控制住自己不乱发脾气吗？',
+                    options: [
+                        { text: '完全控制不住', score: 1, emoji: '💥' },
+                        { text: '偶尔能控制', score: 2, emoji: '😠' },
+                        { text: '大多数时候能控制', score: 3, emoji: '😤' },
+                        { text: '每次都能冷静下来', score: 4, emoji: '🧘' },
+                    ],
+                },
+                {
+                    id: 12,
+                    dimension: 'social',
+                    text: '如果有同学向你求助，你会怎么做？',
+                    options: [
+                        { text: '不理他', score: 1, emoji: '🙄' },
+                        { text: '看心情再说', score: 2, emoji: '🤷' },
+                        { text: '会试着帮忙', score: 3, emoji: '🤗' },
+                        { text: '很开心地去帮助他', score: 4, emoji: '🦸' },
+                    ],
+                },
+                {
+                    id: 13,
+                    dimension: 'learning',
+                    text: '你觉得自己努力学习是为了什么？',
+                    options: [
+                        { text: '不知道，被逼的', score: 1, emoji: '😣' },
+                        { text: '为了不被批评', score: 2, emoji: '😰' },
+                        { text: '为了考个好成绩', score: 3, emoji: '📝' },
+                        { text: '为了学到本领、实现梦想', score: 4, emoji: '🚀' },
+                    ],
+                },
+                {
+                    id: 14,
+                    dimension: 'self',
+                    text: '做错事情之后，你通常会怎么做？',
+                    options: [
+                        { text: '假装没发生过', score: 1, emoji: '🙈' },
+                        { text: '责怪别人', score: 1, emoji: '👉' },
+                        { text: '心里难过但不说', score: 2, emoji: '😔' },
+                        { text: '承认错误并改正', score: 4, emoji: '✅' },
+                    ],
+                },
+                {
+                    id: 15,
+                    dimension: 'family',
+                    text: '当你需要帮助的时候，家人会及时帮助你吗？',
+                    options: [
+                        { text: '从来不会', score: 1, emoji: '😞' },
+                        { text: '偶尔会', score: 2, emoji: '🤔' },
+                        { text: '经常会', score: 3, emoji: '😊' },
+                        { text: '每次都会', score: 4, emoji: '🥰' },
+                    ],
+                },
+                // 页4：5个维度各1题 (题16-20)
+                {
+                    id: 16,
+                    dimension: 'emotion',
+                    text: '晚上睡觉前，你会因为担心一些事情而睡不着吗？',
+                    options: [
+                        { text: '经常这样', score: 1, emoji: '😰' },
+                        { text: '有时候会', score: 2, emoji: '😟' },
+                        { text: '很少这样', score: 3, emoji: '😌' },
+                        { text: '从来不会', score: 4, emoji: '😴' },
+                    ],
+                },
+                {
+                    id: 17,
+                    dimension: 'social',
+                    text: '你害怕在课堂上发言或回答问题吗？',
+                    options: [
+                        { text: '非常害怕', score: 1, emoji: '😨' },
+                        { text: '有点害怕', score: 2, emoji: '😟' },
+                        { text: '不太害怕', score: 3, emoji: '🙂' },
+                        { text: '完全不害怕，很喜欢', score: 4, emoji: '🙋' },
+                    ],
+                },
+                {
+                    id: 18,
+                    dimension: 'learning',
+                    text: '完成作业之后，你的感觉通常是？',
+                    options: [
+                        { text: '终于解脱了', score: 1, emoji: '😩' },
+                        { text: '没什么感觉', score: 2, emoji: '😐' },
+                        { text: '有点成就感', score: 3, emoji: '😊' },
+                        { text: '非常自豪和满足', score: 4, emoji: '🎉' },
+                    ],
+                },
+                {
+                    id: 19,
+                    dimension: 'self',
+                    text: '你能说出自己身上的三个优点吗？',
+                    options: [
+                        { text: '一个也说不出来', score: 1, emoji: '😞' },
+                        { text: '能说出1个', score: 2, emoji: '🤔' },
+                        { text: '能说出2个', score: 3, emoji: '😊' },
+                        { text: '能说出3个或更多', score: 4, emoji: '🌟' },
+                    ],
+                },
+                {
+                    id: 20,
+                    dimension: 'family',
+                    text: '你觉得和家人在一起的时间开心吗？',
+                    options: [
+                        { text: '一点都不开心', score: 1, emoji: '😢' },
+                        { text: '偶尔开心', score: 2, emoji: '🙂' },
+                        { text: '大部分时候开心', score: 3, emoji: '😄' },
+                        { text: '非常开心', score: 4, emoji: '🥳' },
+                    ],
+                },
+            ];
+
+            const QUESTIONS_PER_STEP = 5;
+            const TOTAL_STEPS = Math.ceil(allQuestions.length / QUESTIONS_PER_STEP); // 4步
+
+            // ==================== 状态管理 ====================
+            let currentStep = 0;
+            let answers = {}; // { questionId: score }
+            let radarChartInstance = null;
+
+            // ==================== DOM引用 ====================
+            const $pageWelcome = document.getElementById('page-welcome');
+            const $pageQuiz = document.getElementById('page-quiz');
+            const $pageResult = document.getElementById('page-result');
+            const $questionsContainer = document.getElementById('questions-container');
+            const $progressBar = document.getElementById('progress-bar');
+            const $currentStepNum = document.getElementById('current-step-num');
+            const $stepLabel = document.getElementById('step-label');
+            const $stepDots = document.getElementById('step-dots');
+            const $btnPrev = document.getElementById('btn-prev');
+            const $btnNext = document.getElementById('btn-next');
+            const $toast = document.getElementById('toast');
+
+            // ==================== Toast ====================
+            let toastTimer;
+
+            function showToast(msg, type = 'info') {
+                clearTimeout(toastTimer);
+                $toast.textContent = msg;
+                $toast.className = 'toast ' + type;
+                requestAnimationFrame(() => {
+                    $toast.classList.add('show');
+                });
+                toastTimer = setTimeout(() => {
+                    $toast.classList.remove('show');
+                }, 2200);
+            }
+
+            // ==================== 页面切换 ====================
+            function switchPage(page) {
+                [$pageWelcome, $pageQuiz, $pageResult].forEach(p => p.classList.remove('active'));
+                if (page === 'welcome') $pageWelcome.classList.add('active');
+                if (page === 'quiz') $pageQuiz.classList.add('active');
+                if (page === 'result') $pageResult.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // ==================== 开始测评 ====================
+            function startQuiz() {
+                currentStep = 0;
+                answers = {};
+                switchPage('quiz');
+                renderStep();
+                updateProgress();
+                updateNavButtons();
+            }
+
+            // ==================== 渲染当前步骤 ====================
+            function renderStep() {
+                const startIdx = currentStep * QUESTIONS_PER_STEP;
+                const endIdx = Math.min(startIdx + QUESTIONS_PER_STEP, allQuestions.length);
+                const stepQuestions = allQuestions.slice(startIdx, endIdx);
+
+                let html = '';
+                stepQuestions.forEach((q, idx) => {
+                    const globalIdx = startIdx + idx;
+                    const selectedScore = answers[q.id];
+                    const isAnswered = selectedScore !== undefined;
+                    html += `
+                    <div class="question-card ${isAnswered ? 'answered' : ''}" id="q-card-${q.id}">
+                        <span class="question-number">第 ${q.id} 题</span>
+                        <p class="question-text">${q.text}</p>
+                        <div class="options-row">
+                            ${q.options.map((opt, oi) => `
+                                <button class="option-btn ${selectedScore === opt.score ? 'selected' : ''}"
+                                        onclick="selectAnswer(${q.id}, ${opt.score}, this)"
+                                        data-qid="${q.id}"
+                                        data-score="${opt.score}">
+                                    <span class="option-emoji">${opt.emoji}</span>
+                                    ${opt.text}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>`;
+                });
+                $questionsContainer.innerHTML = html;
+                $currentStepNum.textContent = currentStep + 1;
+                updateStepLabel();
+                updateStepDots();
+                updateProgress();
+                updateNavButtons();
+
+                // 滚动到顶部
+                $questionsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function updateStepLabel() {
+                const labels = ['开始答题吧~', '快完成一半啦！', '加油，马上就好！', '最后几题了！'];
+                $stepLabel.textContent = labels[currentStep] || '加油！';
+            }
+
+            function updateStepDots() {
+                let dotsHtml = '';
+                for (let i = 0; i < TOTAL_STEPS; i++) {
+                    let cls = 'step-dot';
+                    if (i < currentStep) cls += ' done';
+                    if (i === currentStep) cls += ' current';
+                    dotsHtml += `<span class="${cls}"></span>`;
+                }
+                $stepDots.innerHTML = dotsHtml;
+            }
+
+            function updateProgress() {
+                const answeredCount = Object.keys(answers).length;
+                const progress = Math.round((answeredCount / allQuestions.length) * 100);
+                $progressBar.style.width = progress + '%';
+            }
+
+            function updateNavButtons() {
+                if (currentStep === 0) {
+                    $btnPrev.style.visibility = 'hidden';
+                } else {
+                    $btnPrev.style.visibility = 'visible';
+                }
+                if (currentStep >= TOTAL_STEPS - 1) {
+                    $btnNext.textContent = '🏁 查看结果';
+                    $btnNext.classList.add('btn-primary');
+                    $btnNext.classList.remove('btn-outline');
+                } else {
+                    $btnNext.textContent = '下一步 ➡';
+                    $btnNext.classList.add('btn-primary');
+                    $btnNext.classList.remove('btn-outline');
+                }
+            }
+
+            // ==================== 选择答案 ====================
+            function selectAnswer(questionId, score, btnElement) {
+                answers[questionId] = score;
+
+                // 更新同一题目下所有选项按钮的样式
+                const card = btnElement.closest('.question-card');
+                if (card) {
+                    card.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                    card.classList.add('answered');
+                }
+                btnElement.classList.add('selected');
+
+                updateProgress();
+                updateNavButtons();
+
+                // 轻反馈
+                btnElement.style.transform = 'scale(1.04)';
+                setTimeout(() => {
+                    btnElement.style.transform = '';
+                }, 150);
+            }
+
+            // ==================== 导航 ====================
+            function nextStep() {
+                // 检查当前步骤的题目是否都已回答
+                const startIdx = currentStep * QUESTIONS_PER_STEP;
+                const endIdx = Math.min(startIdx + QUESTIONS_PER_STEP, allQuestions.length);
+                const stepQuestions = allQuestions.slice(startIdx, endIdx);
+                const unanswered = stepQuestions.filter(q => answers[q.id] === undefined);
+
+                if (unanswered.length > 0) {
+                    showToast('还有 ' + unanswered.length + ' 道题没答完哦~ 请全部答完再继续 😊', 'info');
+                    // 滚动到第一个未回答的题目
+                    const firstUnanswered = unanswered[0];
+                    const cardEl = document.getElementById('q-card-' + firstUnanswered.id);
+                    if (cardEl) {
+                        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        cardEl.style.borderColor = '#ff9a9a';
+                        cardEl.style.boxShadow = '0 0 0 4px rgba(255,107,107,0.15)';
+                        setTimeout(() => {
+                            cardEl.style.borderColor = '#f8ede4';
+                            cardEl.style.boxShadow = '';
+                        }, 2000);
+                    }
+                    return;
+                }
+
+                if (currentStep >= TOTAL_STEPS - 1) {
+                    // 完成测评
+                    showResults();
+                    return;
+                }
+
+                currentStep++;
+                renderStep();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function prevStep() {
+                if (currentStep <= 0) return;
+                currentStep--;
+                renderStep();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // ==================== 计算结果 ====================
+            function calculateResults() {
+                const dimensionScores = {};
+                DIMENSIONS.forEach(d => {
+                    dimensionScores[d.id] = { total: 0, count: 0, maxPossible: 0 };
+                });
+
+                const detailRows = [];
+                allQuestions.forEach(q => {
+                    const score = answers[q.id] || 0;
+                    detailRows.push({
+                        id: q.id,
+                        dimension: q.dimension,
+                        text: q.text.length > 18 ? q.text.substring(0, 18) + '...' : q.text,
+                        score: score,
+                    });
+                    if (dimensionScores[q.dimension]) {
+                        dimensionScores[q.dimension].total += score;
+                        dimensionScores[q.dimension].count += 1;
+                        dimensionScores[q.dimension].maxPossible += 4; // 每题最高4分
+                    }
+                });
+
+                // 每个维度总分（4题，最高16分）
+                const dimResults = DIMENSIONS.map(d => {
+                    const data = dimensionScores[d.id];
+                    const rawTotal = data.total;
+                    const maxTotal = data.maxPossible || 16;
+                    const percentage = Math.round((rawTotal / maxTotal) * 100);
+                    let level, levelClass;
+                    if (rawTotal >= 14) { level = '非常棒';
+                        levelClass = 'level-excellent'; } else if (rawTotal >= 10) { level = '还不错';
+                        levelClass = 'level-good'; } else if (rawTotal >= 6) { level = '需要加油';
+                        levelClass = 'level-fair'; } else { level = '需要关心';
+                        levelClass = 'level-need-help'; }
+                    return {
+                        ...d,
+                        rawTotal,
+                        maxTotal,
+                        percentage,
+                        level,
+                        levelClass,
+                    };
+                });
+
+                const overallTotal = Object.values(dimensionScores).reduce((sum, d) => sum + d.total, 0);
+                const overallMax = Object.values(dimensionScores).reduce((sum, d) => sum + d.maxPossible, 0);
+                const overallPercentage = Math.round((overallTotal / overallMax) * 100);
+
+                return {
+                    dimResults,
+                    overallTotal,
+                    overallMax,
+                    overallPercentage,
+                    detailRows,
+                };
+            }
+
+            function getOverallLevel(percentage) {
+                if (percentage >= 80) return { text: '非常棒！你的心灵像小太阳一样明亮温暖 🌞', icon: '🌟' };
+                if (percentage >= 60) return { text: '不错哦！你的内心世界整体很健康 🌈', icon: '😊' };
+                if (percentage >= 40) return { text: '需要多一些关注和照顾自己的心哦 💛', icon: '🌱' };
+                return { text: '可能需要和信任的人聊一聊心里话 🤗', icon: '💝' };
+            }
+
+            function generateAdvice(dimResults) {
+                const advices = [];
+                dimResults.forEach(d => {
+                    if (d.rawTotal <= 8) {
+                        const adviceMap = {
+                            emotion: '尝试用画画或写日记的方式表达情绪，也可以找一个信任的大人聊聊天。',
+                            social: '可以从微笑打招呼开始，慢慢建立友谊。参加小组活动也是认识新朋友的好方法。',
+                            learning: '试着找到学习中有趣的地方，比如用游戏的方式学习。遇到困难时，记得可以向老师求助。',
+                            self: '每天睡前想一件自己做得好的事情，哪怕是很小的事。你比自己想象的更棒！',
+                            family: '试着每天和家人分享一件小事，哪怕是今天吃到的好吃的。沟通从分享开始。',
+                        };
+                        advices.push({ dimension: d.name, emoji: d.emoji, advice: adviceMap[d.id] ||
+                                '这个方面需要多关注，可以和信任的人聊一聊。' });
+                    }
+                });
+                if (advices.length === 0) {
+                    advices.push({ dimension: '整体', emoji: '🎉',
+                        advice: '你各方面都表现很好！继续保持积极乐观的心态，健康快乐地成长吧！' });
+                }
+                return advices;
+            }
+
+            // ==================== 显示结果 ====================
+            function showResults() {
+                const results = calculateResults();
+                switchPage('result');
+
+                // 日期
+                const now = new Date();
+                const dateStr = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 ' +
+                    String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+                document.getElementById('result-date').textContent = '测评时间：' + dateStr;
+
+                // 总体
+                const overallLevel = getOverallLevel(results.overallPercentage);
+                document.getElementById('result-icon').textContent = overallLevel.icon;
+                document.getElementById('overall-score').textContent = results.overallTotal + ' / ' + results
+                .overallMax;
+
+                // 雷达图
+                renderRadarChart(results.dimResults);
+
+                // 维度卡片
+                renderDimensionCards(results.dimResults);
+
+                // 建议
+                const advices = generateAdvice(results.dimResults);
+                const adviceList = document.getElementById('advice-list');
+                adviceList.innerHTML = advices.map(a =>
+                    `<li><strong>${a.emoji} ${a.dimension}：</strong>${a.advice}</li>`
+                ).join('');
+
+                // 详细数据表格
+                const tbody = document.getElementById('detail-tbody');
+                tbody.innerHTML = results.detailRows.map(r => `
+                    <tr>
+                        <td>${r.id}</td>
+                        <td>${DIMENSIONS.find(d=>d.id===r.dimension)?.emoji||''} ${DIMENSIONS.find(d=>d.id===r.dimension)?.name||r.dimension}</td>
+                        <td style="text-align:left;font-size:11px;">${r.text}</td>
+                        <td><strong>${r.score}</strong> / 4</td>
+                    </tr>
+                `).join('');
+
+                // 保存到历史记录
+                saveToHistory(results, dateStr);
+
+                // 渲染历史记录
+                renderHistory();
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // ==================== 雷达图 ====================
+            function renderRadarChart(dimResults) {
+                const ctx = document.getElementById('radarChart').getContext('2d');
+                if (radarChartInstance) {
+                    radarChartInstance.destroy();
+                }
+                radarChartInstance = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: dimResults.map(d => d.emoji + ' ' + d.name),
+                        datasets: [{
+                            label: '你的得分',
+                            data: dimResults.map(d => d.rawTotal),
+                            backgroundColor: 'rgba(255,123,84,0.2)',
+                            borderColor: '#FF7B54',
+                            borderWidth: 3,
+                            pointBackgroundColor: dimResults.map(d => d.color),
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 7,
+                            pointHoverRadius: 10,
+                            fill: true,
+                            tension: 0.15,
+                        }, {
+                            label: '满分参考',
+                            data: dimResults.map(d => d.maxTotal),
+                            backgroundColor: 'rgba(200,200,200,0.04)',
+                            borderColor: 'rgba(180,180,180,0.5)',
+                            borderWidth: 1.5,
+                            borderDash: [6, 4],
+                            pointRadius: 2,
+                            pointBackgroundColor: '#ccc',
+                            fill: false,
+                        }],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'bottom',
+                                labels: {
+                                    font: { size: 12 },
+                                    usePointStyle: true,
+                                    padding: 20,
+                                },
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(ctx) {
+                                        return ctx.dataset.label + ': ' + ctx.raw + ' / 16 分';
+                                    },
+                                },
+                            },
+                        },
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 16,
+                                min: 0,
+                                ticks: {
+                                    stepSize: 4,
+                                    font: { size: 10 },
+                                    backdropColor: 'transparent',
+                                },
+                                pointLabels: {
+                                    font: { size: 13, weight: '600' },
+                                    color: '#4A3728',
+                                },
+                                grid: {
+                                    color: 'rgba(200,180,160,0.3)',
+                                },
+                                angleLines: {
+                                    color: 'rgba(200,180,160,0.3)',
+                                },
+                            },
+                        },
+                    },
+                });
+            }
+
+            // ==================== 维度卡片 ====================
+            function renderDimensionCards(dimResults) {
+                const container = document.getElementById('dimension-cards');
+                container.innerHTML = dimResults.map(d => `
+                    <div class="dim-card ${d.barClass}">
+                        <div class="dim-card-header">
+                            <span class="dim-card-name">${d.emoji} ${d.name}</span>
+                            <span class="dim-card-score" style="color:${d.color}">${d.rawTotal}<small style="font-size:11px;color:#888;">/16</small></span>
+                        </div>
+                        <div class="dim-card-bar-outer">
+                            <div class="dim-card-bar-inner ${d.barClass}" style="width:${d.percentage}%;"></div>
+                        </div>
+                        <div class="dim-card-desc">
+                            <span class="level-badge ${d.levelClass}">${d.level}</span>
+                            &nbsp;${d.percentage}%
+                        </div>
+                    </div>
+                `).join('');
+
+                // 延迟触发条形图动画
+                setTimeout(() => {
+                    container.querySelectorAll('.dim-card-bar-inner').forEach(bar => {
+                        const targetWidth = bar.style.width;
+                        bar.style.width = '0%';
+                        requestAnimationFrame(() => {
+                            bar.style.width = targetWidth;
+                        });
+                    });
+                }, 200);
+            }
+
+            // ==================== 历史记录 ====================
+            function saveToHistory(results, dateStr) {
+                try {
+                    let history = JSON.parse(localStorage.getItem('psych_assess_history') || '[]');
+                    const record = {
+                        date: dateStr,
+                        overallTotal: results.overallTotal,
+                        overallMax: results.overallMax,
+                        overallPercentage: results.overallPercentage,
+                        dimResults: results.dimResults.map(d => ({
+                            name: d.name,
+                            emoji: d.emoji,
+                            rawTotal: d.rawTotal,
+                            level: d.level,
+                        })),
+                    };
+                    history.unshift(record);
+                    if (history.length > 8) history = history.slice(0, 8);
+                    localStorage.setItem('psych_assess_history', JSON.stringify(history));
+                } catch (e) {
+                    // localStorage不可用
+                }
+            }
+
+            function getHistory() {
+                try {
+                    return JSON.parse(localStorage.getItem('psych_assess_history') || '[]');
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function renderHistory() {
+                const history = getHistory();
+                const welcomeList = document.getElementById('welcome-history-list');
+                const resultList = document.getElementById('result-history-list');
+                const welcomeSection = document.getElementById('welcome-history');
+                const resultSection = document.getElementById('result-history');
+
+                if (history.length === 0) {
+                    if (welcomeSection) welcomeSection.style.display = 'none';
+                    if (resultSection) resultSection.style.display = 'none';
+                    return;
+                }
+
+                const historyHtml = history.map((h, i) => `
+                    <div class="history-item" onclick="viewHistoryRecord(${i})" title="点击查看详情">
+                        <span>📅 ${h.date}</span>
+                        <span class="history-score">总分：${h.overallTotal}/${h.overallMax} (${h.overallPercentage}%)</span>
+                        <span style="font-size:18px;">${h.overallPercentage >= 70 ? '🌟' : h.overallPercentage >= 50 ? '😊' : '🌱'}</span>
+                    </div>
+                `).join('');
+
+                if (welcomeList) {
+                    welcomeList.innerHTML = historyHtml;
+                    welcomeSection.style.display = 'block';
+                }
+                if (resultList) {
+                    resultList.innerHTML = historyHtml;
+                    resultSection.style.display = 'block';
+                }
+            }
+
+            function viewHistoryRecord(index) {
+                const history = getHistory();
+                if (!history[index]) return;
+                // 简单展示：切换到结果页并显示提示
+                showToast('这是第 ' + (index + 1) + ' 次的历史记录，当前显示的是最新结果。历史数据已保存在本地。',
+                    'info');
+            }
+
+            function clearHistory() {
+                if (confirm('确定要清除所有历史测评记录吗？此操作不可恢复。')) {
+                    localStorage.removeItem('psych_assess_history');
+                    renderHistory();
+                    document.getElementById('welcome-history').style.display = 'none';
+                    document.getElementById('result-history').style.display = 'none';
+                    showToast('历史记录已清除 ✅', 'success');
+                }
+            }
+
+            // ==================== 打印 ====================
+            function printReport() {
+                window.print();
+            }
+
+            // ==================== CSV导出 ====================
+            function exportCSV() {
+                const results = calculateResults();
+                const now = new Date();
+                const timestamp = now.getFullYear() +
+                    String(now.getMonth() + 1).padStart(2, '0') +
+                    String(now.getDate()).padStart(2, '0') + '_' +
+                    String(now.getHours()).padStart(2, '0') +
+                    String(now.getMinutes()).padStart(2, '0') +
+                    String(now.getSeconds()).padStart(2, '0');
+
+                // BOM用于Excel正确识别UTF-8
+                const BOM = '\uFEFF';
+                let csv = BOM;
+
+                csv += '小学生心灵成长测评报告\n';
+                csv += '测评时间,' + now.toLocaleString('zh-CN') + '\n';
+                csv += '\n';
+                csv += '=== 总体结果 ===\n';
+                csv += '总分,' + results.overallTotal + ',' + results.overallMax + ',' + results.overallPercentage +
+                    '%\n';
+                csv += '\n';
+                csv += '=== 各维度得分 ===\n';
+                csv += '维度,得分(满分16),百分比,等级\n';
+                results.dimResults.forEach(d => {
+                    csv += d.name + ',' + d.rawTotal + ',' + d.percentage + '%,' + d.level + '\n';
+                });
+                csv += '\n';
+                csv += '=== 各题目详细得分 ===\n';
+                csv += '题号,维度,题目,得分(满分4)\n';
+                results.detailRows.forEach(r => {
+                    const dimName = DIMENSIONS.find(d => d.id === r.dimension)?.name || r.dimension;
+                    // 处理题目文本中的逗号
+                    const safeText = '"' + r.text.replace(/"/g, '""') + '"';
+                    csv += r.id + ',' + dimName + ',' + safeText + ',' + r.score + '\n';
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = '小学生心理测评报告_' + timestamp + '.csv';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                showToast('CSV数据已下载！可用Excel打开查看 📥', 'success');
+            }
+
+            // ==================== 重新测评 ====================
+            function restartQuiz() {
+                if (confirm('确定要重新开始测评吗？之前的回答将会丢失。')) {
+                    currentStep = 0;
+                    answers = {};
+                    if (radarChartInstance) {
+                        radarChartInstance.destroy();
+                        radarChartInstance = null;
+                    }
+                    switchPage('welcome');
+                    renderHistory();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+
+            // ==================== 键盘导航 ====================
+            document.addEventListener('keydown', function(e) {
+                if ($pageQuiz.classList.contains('active')) {
+                    if (e.key === 'ArrowRight' || e.key === 'Enter') {
+                        e.preventDefault();
+                        nextStep();
+                    } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        prevStep();
+                    }
+                }
+            });
+
+            // ==================== 初始化 ====================
+            function init() {
+                switchPage('welcome');
+                renderHistory();
+                // 如果有历史记录，在欢迎页展示
+                const history = getHistory();
+                if (history.length > 0) {
+                    document.getElementById('welcome-history').style.display = 'block';
+                }
+            }
+
+            // 将需要全局访问的函数挂载到window
+            window.startQuiz = startQuiz;
+            window.selectAnswer = selectAnswer;
+            window.nextStep = nextStep;
+            window.prevStep = prevStep;
+            window.printReport = printReport;
+            window.exportCSV = exportCSV;
+            window.restartQuiz = restartQuiz;
+            window.clearHistory = clearHistory;
+            window.viewHistoryRecord = viewHistoryRecord;
+
+            init();
+        })();
+    </script>
+</body>
+</html>
